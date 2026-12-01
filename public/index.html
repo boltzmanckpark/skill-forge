@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillForge — 에이전트 스킬은 GitHub에, 발견과 의견은 여기서</title>
+<meta name="description" content="SKILL.md 원본은 GitHub에 두고, 검색·다운로드·리뷰·의견 교환을 한곳에서. 커뮤니티형 Agent Skill 허브 SkillForge.">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip" href="#search">본문으로</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" data-nav="explore" aria-label="SkillForge 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" role="img" aria-hidden="true">
+          <path d="M8 6h11l5 5v15H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M19 6v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M11.5 17h9M11.5 21h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>SkillForge</strong>
+        <small>SKILL.md는 GitHub에 · 발견은 여기서</small>
+      </span>
+    </a>
+
+    <nav class="tabs" id="mainTabs" aria-label="주요 메뉴">
+      <button type="button" class="tab is-active" data-view="explore">🔍 스킬 탐색</button>
+      <button type="button" class="tab" data-view="upload">⬆️ 스킬 등록</button>
+      <button type="button" class="tab" data-view="lounge">💬 커뮤니티 라운지</button>
+      <button type="button" class="tab" data-view="backend">⚙️ GitHub 백엔드</button>
+      <button type="button" class="tab" data-view="library">🔖 내 보관함<span class="pill-count" id="libCount">0</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" id="themeToggle" class="icon-btn" aria-label="다크/라이트 모드 전환" title="테마 전환">
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ══════════════ 탐색 ══════════════ -->
+  <section class="view is-active" id="view-explore">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Agent Skill 커뮤니티 허브 · GitHub 실연동</p>
+        <h1>스킬 파일은 <em>GitHub</em>에,<br>고르고 다듬는 일은 <em>여기</em>서.</h1>
+        <p class="lede">
+          실제 공개 저장소의 <code>SKILL.md</code>를 그대로 읽어 옵니다. 검색하고, 설치 명령을 복사하고,
+          <code>.zip</code>으로 내려받고, 써 본 소감을 남기세요. 스킬을 새로 만들어 GitHub로 보내는 길도 있습니다.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-focus-search>스킬 찾아보기</button>
+          <button type="button" class="btn btn-ghost" data-nav="upload">내 스킬 등록하기</button>
+        </div>
+      </div>
+      <aside class="ledger" id="heroStats" aria-label="허브 현황"></aside>
+    </div>
+
+    <div class="search-wrap" id="search">
+      <div class="search-field">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="이름 · 설명 · 태그 · 작성자로 검색  (예: pdf, 디자인, mcp, 리뷰)" autocomplete="off" spellcheck="false" aria-label="스킬 검색">
+        <kbd class="search-kbd">/</kbd>
+      </div>
+      <div class="search-meta">
+        <span class="data-badge" id="dataBadge">데이터 불러오는 중…</span>
+        <button type="button" class="btn btn-tiny" id="liveRefresh" title="GitHub API로 저장소 메타를 다시 조회합니다">GitHub 실시간 갱신</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="chips" id="categoryChips" role="tablist" aria-label="카테고리"></div>
+      <div class="selects">
+        <label class="select-field">
+          <span>지원 에이전트</span>
+          <select id="agentSelect"></select>
+        </label>
+        <label class="select-field">
+          <span>정렬</span>
+          <select id="sortSelect"></select>
+        </label>
+      </div>
+    </div>
+
+    <div class="results-head">
+      <h2 id="resultsTitle">전체 스킬</h2>
+      <span class="results-count" id="resultsCount"></span>
+    </div>
+    <div class="grid" id="skillGrid" aria-live="polite"></div>
+    <div class="empty" id="emptyState" hidden>
+      <p class="empty-emoji">🪵</p>
+      <h3>조건에 맞는 스킬이 없습니다</h3>
+      <p>검색어를 줄이거나 카테고리 필터를 풀어 보세요. 없는 스킬은 <button type="button" class="link-btn" data-nav="lounge">라운지에 요청</button>으로 남길 수 있습니다.</p>
+    </div>
+
+    <footer class="view-foot">
+      <p>
+        카탈로그의 저장소·경로·라이선스·스타 수는 GitHub 공개 데이터에서 읽습니다.
+        목록은 스냅샷, 상세는 GitHub 원문을 우선 조회하며, 어느 쪽인지 카드와 상세에 표시합니다.
+      </p>
+    </footer>
+  </section>
+
+  <!-- ══════════════ 등록 ══════════════ -->
+  <section class="view" id="view-upload">
+    <div class="section-head">
+      <p class="eyebrow">두 가지 등록 경로</p>
+      <h1>스킬 올리기</h1>
+      <p class="lede">이미 GitHub에 있는 스킬은 주소만 붙여 넣고, 새로 만드는 스킬은 여기서 작성해 <code>.zip</code>·PR·커밋으로 내보냅니다.</p>
+    </div>
+
+    <div class="upload-grid">
+      <!-- 경로 A -->
+      <article class="panel">
+        <header class="panel-head">
+          <span class="panel-no">A</span>
+          <div>
+            <h2>GitHub에서 가져오기</h2>
+            <p>저장소·파일·폴더 주소 또는 <code>owner/repo</code></p>
+          </div>
+        </header>
+        <form id="importForm" class="stack">
+          <label class="field">
+            <span class="field-label">GitHub 주소</span>
+            <input id="importUrl" type="text" placeholder="anthropics/skills/skills/pdf  또는  https://github.com/vercel-labs/agent-skills/blob/main/skills/web-design-guidelines/SKILL.md" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="examples">
+            <span>예시</span>
+            <button type="button" class="chip-btn" data-example="anthropics/skills/skills/docx">docx</button>
+            <button type="button" class="chip-btn" data-example="vercel-labs/agent-skills">vercel-labs/agent-skills</button>
+            <button type="button" class="chip-btn" data-example="obra/superpowers/skills/brainstorming">superpowers</button>
+          </div>
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary" id="importBtn">불러오기</button>
+            <span class="hint" id="importHint">SKILL.md 를 실시간으로 읽어 검증합니다.</span>
+          </div>
+        </form>
+        <div id="importChoice" class="choice" hidden></div>
+        <div id="importPreview" class="preview" hidden></div>
+      </article>
+
+      <!-- 경로 B -->
+      <article class="panel">
+        <header class="panel-head">
+          <span class="panel-no">B</span>
+          <div>
+            <h2>웹 에디터로 새로 만들기</h2>
+            <p>작성 → 실시간 검증 → 등록·내보내기</p>
+          </div>
+        </header>
+        <form id="composeForm" class="stack">
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">이름 <b>name</b></span>
+              <input id="newName" type="text" placeholder="my-skill" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span class="field-label">표시 이름</span>
+              <input id="newKo" type="text" placeholder="한 줄 별명 (선택)" autocomplete="off">
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">한 줄 설명 <b>description</b></span>
+            <textarea id="newDesc" rows="2" placeholder="언제 이 스킬을 쓰는지, 무엇을 하는지 (20자 이상)"></textarea>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">카테고리</span>
+              <select id="newCategory"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">태그 (쉼표)</span>
+              <input id="newTags" type="text" placeholder="문서, 자동화" autocomplete="off">
+            </label>
+          </div>
+          <fieldset class="field">
+            <legend class="field-label">지원 에이전트</legend>
+            <div class="check-row" id="newAgents"></div>
+          </fieldset>
+          <label class="field">
+            <span class="field-label">SKILL.md 지침 본문</span>
+            <textarea id="newBody" rows="8" spellcheck="false" placeholder="# 사용 시점&#10;&#10;- 이럴 때 쓴다…&#10;&#10;## 절차&#10;1. …"></textarea>
+          </label>
+          <label class="field">
+            <span class="field-label">선택 스크립트 파일 <small>경로 한 줄 + 내용, 여러 개는 --- 로 구분</small></span>
+            <textarea id="newScripts" rows="3" spellcheck="false" placeholder="scripts/run.sh&#10;echo &quot;hello&quot;"></textarea>
+          </label>
+          <div class="validity" id="composeValidity" data-state="idle">
+            <strong>검증 대기</strong><span>이름·설명·본문을 입력하면 실시간으로 검사합니다.</span>
+          </div>
+          <details class="code-toggle">
+            <summary>생성될 SKILL.md 미리보기</summary>
+            <pre class="code" id="composePreview"></pre>
+          </details>
+          <div class="row-actions wrap">
+            <button type="submit" class="btn btn-primary" id="composeRegister">허브에 등록</button>
+            <button type="button" class="btn btn-ghost" id="composeZip">.zip 내려받기</button>
+            <button type="button" class="btn btn-ghost" id="composeSkillMd">SKILL.md 내려받기</button>
+          </div>
+        </form>
+
+        <div class="github-submit">
+          <h3>GitHub로 제출</h3>
+          <label class="field">
+            <span class="field-label">내 저장소 (owner/repo)</span>
+            <input id="targetRepo" type="text" placeholder="my-id/my-skills" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="row-actions wrap">
+            <a class="btn btn-ghost" id="openIssue" href="#" target="_blank" rel="noopener">Issue로 제안</a>
+            <a class="btn btn-ghost" id="openNewFile" href="#" target="_blank" rel="noopener">GitHub 새 파일(PR) 열기</a>
+            <button type="button" class="btn btn-ghost" id="copyGhCommands">git·gh 명령 복사</button>
+          </div>
+          <details class="code-toggle">
+            <summary>터미널 명령</summary>
+            <pre class="code" id="ghCommands"></pre>
+          </details>
+          <details class="code-toggle">
+            <summary>토큰으로 바로 커밋 (PAT는 이 브라우저 세션에만)</summary>
+            <div class="stack tight">
+              <label class="field">
+                <span class="field-label">Fine-grained PAT <small>Contents: Read and write</small></span>
+                <input id="patToken" type="password" placeholder="github_pat_…" autocomplete="off">
+              </label>
+              <label class="inline-check"><input type="checkbox" id="patPr"> 브랜치를 만들어 PR로 올리기</label>
+              <div class="row-actions wrap">
+                <button type="button" class="btn btn-tiny" id="patCommit">이 저장소에 커밋</button>
+                <span class="hint" id="patHint">토큰은 서버로 보내지 않고 api.github.com 에만 직접 씁니다.</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════════ 라운지 ══════════════ -->
+  <section class="view" id="view-lounge">
+    <div class="section-head">
+      <p class="eyebrow">커뮤니티 라운지</p>
+      <h1>스킬 요청 · 후기 · 프롬프트 팁</h1>
+      <p class="lede">“이런 스킬 있어요?”, “이렇게 쓰니 좋았어요”. 글을 남기면 이 브라우저에 보관되고, 스킬 상세의 의견 탭과 함께 내 보관함에서 다시 볼 수 있습니다.</p>
+    </div>
+
+    <div class="lounge-layout">
+      <form class="panel lounge-compose" id="loungeForm">
+        <h2>새 글</h2>
+        <div class="type-switch" id="loungeType">
+          <button type="button" class="type-btn is-active" data-type="request">🙋 스킬 요청</button>
+          <button type="button" class="type-btn" data-type="review">⭐ 사용 후기</button>
+          <button type="button" class="type-btn" data-type="tip">💡 프롬프트 팁</button>
+        </div>
+        <label class="field">
+          <span class="field-label">제목</span>
+          <input id="loungeTitle" type="text" maxlength="90" placeholder="예: 엑셀 표를 PPT로 옮겨주는 스킬 찾습니다">
+        </label>
+        <label class="field">
+          <span class="field-label">내용</span>
+          <textarea id="loungeBody" rows="4" maxlength="1200" placeholder="상황과 원하는 결과를 적어 주세요."></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">닉네임 <small>비워두면 '익명'</small></span>
+          <input id="loungeAuthor" type="text" maxlength="24" placeholder="익명" autocomplete="off">
+        </label>
+        <button type="submit" class="btn btn-primary">글 남기기</button>
+      </form>
+
+      <div class="lounge-feed">
+        <div class="lounge-tools">
+          <div class="chips small" id="loungeFilter"></div>
+          <input id="loungeSearch" type="search" class="mini-search" placeholder="라운지 검색" aria-label="라운지 검색">
+        </div>
+        <div id="loungeList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ GitHub 백엔드 ══════════════ -->
+  <section class="view" id="view-backend">
+    <div class="section-head">
+      <p class="eyebrow">내 저장소를 커뮤니티 백엔드로</p>
+      <h1>GitHub 백엔드 설정</h1>
+      <p class="lede">스킬 원본은 내 GitHub 저장소에 두고, 이 허브는 그 저장소를 읽어 보여 줍니다. 아래 규격대로 폴더를 만들고 워크플로를 붙이면 <code>skills-index.json</code> 이 자동 갱신됩니다.</p>
+    </div>
+
+    <div class="backend-grid">
+      <article class="panel">
+        <h2>1. 폴더 규격</h2>
+        <pre class="code">my-skills/
+├─ skills/
+│  ├─ pdf-table/
+│  │  ├─ SKILL.md        ← 필수 (frontmatter: name, description)
+│  │  └─ scripts/…
+│  └─ weekly-report/
+│     └─ SKILL.md
+├─ .github/workflows/skills-index.yml
+└─ skills-index.json     ← 워크플로가 자동 생성</pre>
+        <p class="hint">폴더 이름이 곧 슬러그입니다. SKILL.md 의 <code>name</code> 은 소문자·숫자·하이픈으로 맞춰 주세요.</p>
+      </article>
+
+      <article class="panel">
+        <h2>2. 저장소 연결</h2>
+        <label class="field">
+          <span class="field-label">owner/repo</span>
+          <input id="backendRepo" type="text" placeholder="my-id/my-skills" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="row-actions wrap">
+          <button type="button" class="btn btn-primary" id="backendCheck">연결 점검</button>
+          <button type="button" class="btn btn-ghost" id="backendCopy">워크플로 복사</button>
+        </div>
+        <div id="backendStatus" class="status-box">아직 점검하지 않았습니다.</div>
+      </article>
+
+      <article class="panel span-2">
+        <div class="panel-head compact">
+          <div>
+            <h2>3. GitHub Actions 자동 인덱싱</h2>
+            <p><code>.github/workflows/skills-index.yml</code> 로 저장</p>
+          </div>
+          <button type="button" class="btn btn-tiny" id="copyWorkflow">복사</button>
+        </div>
+        <pre class="code tall" id="workflowYaml"></pre>
+      </article>
+
+      <article class="panel">
+        <h2>4. skills-index.json 예시</h2>
+        <pre class="code" id="indexSample"></pre>
+      </article>
+
+      <article class="panel">
+        <h2>5. 허브에 연결</h2>
+        <p>워크플로가 만든 인덱스가 준비되면, 이 허브의 “GitHub에서 가져오기”에 <code>owner/repo</code>를 넣어 스킬을 하나씩 등록할 수 있습니다. 저장소 전체를 한 번에 쓰려면 아래 명령으로 인덱스를 확인하세요.</p>
+        <pre class="code" id="backendCurl"></pre>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════════ 보관함 ══════════════ -->
+  <section class="view" id="view-library">
+    <div class="section-head">
+      <p class="eyebrow">이 브라우저에 저장</p>
+      <h1>내 보관함</h1>
+      <p class="lede">북마크·내가 등록한 스킬·추천·의견·라운지 글은 서버가 아니라 이 기기의 <code>localStorage</code>에 남습니다. 내보내기로 백업할 수 있습니다.</p>
+    </div>
+    <div class="library-tabs" id="libraryTabs">
+      <button type="button" class="type-btn is-active" data-lib="bookmarks">🔖 북마크</button>
+      <button type="button" class="type-btn" data-lib="uploads">⬆️ 내가 등록</button>
+      <button type="button" class="type-btn" data-lib="votes">👍 추천한 스킬</button>
+      <button type="button" class="type-btn" data-lib="comments">💬 내 의견</button>
+      <button type="button" class="type-btn" data-lib="posts">📝 내 라운지 글</button>
+    </div>
+    <div class="row-actions wrap library-actions">
+      <button type="button" class="btn btn-ghost" id="exportLibrary">JSON으로 내보내기</button>
+      <button type="button" class="btn btn-ghost" id="importLibrary">JSON 가져오기</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+    <div id="libraryList" class="library-list"></div>
+  </section>
+</main>
+
+<!-- 상세 시트 -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<aside class="sheet" id="detailSheet" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="sheet-inner" id="detailBody"></div>
+</aside>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

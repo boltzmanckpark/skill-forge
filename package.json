@@ -1,0 +1,25 @@
+{
+  "name": "skillforge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SkillForge — SKILL.md 원본은 GitHub에, 검색·다운로드·리뷰·의견은 허브에서. 커뮤니티형 Agent Skill 허브 (외부 패키지 0개, Vercel Serverless)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "catalog": "node scripts/build-catalog.js",
+    "verify": "node scripts/verify.js",
+    "e2e": "node scripts/e2e.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "agent-skills",
+    "skill.md",
+    "github",
+    "community",
+    "vercel"
+  ]
+}

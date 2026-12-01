@@ -1,0 +1,14 @@
+node_modules
+.catalog-cache
+screenshots
+verify-result.json
+e2e-result.json
+live-e2e-result.json
+.verify-tmp
+.git
+.gitignore
+README.md
+scripts
+*.log
+.env
+.env.*
